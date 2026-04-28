@@ -16,7 +16,7 @@ body {
 
 h1 {
     font-size: 4rem;
-    margin-top: 20px;
+    margin-bottom: 20px;
 }
 
 canvas {
@@ -88,7 +88,7 @@ button:hover {
         <option value="hard">Hard</option>
         <option value="advanced">Advanced</option>
     </select>
-    <button onclick="startGame()">▶ Play Game</button>
+    <button id="playButton">▶ Play Game</button>
 </div>
 
 <canvas id="gameCanvas" class="hidden"></canvas>
@@ -100,15 +100,26 @@ button:hover {
 <div id="message"></div>
 
 <div id="gameOverScreen" class="hidden">
-    <button onclick="restartGame()">🔁 Restart Game</button>
+    <button id="restartButton">🔁 Restart Game</button>
 </div>
 
 <script>
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-canvas.width = window.innerWidth * 0.92;
-canvas.height = window.innerHeight * 0.75;
+const menu = document.getElementById("menu");
+const scoreboard = document.getElementById("scoreboard");
+const gameOverScreen = document.getElementById("gameOverScreen");
+const message = document.getElementById("message");
+
+document.getElementById("playButton").addEventListener("click", startGame);
+document.getElementById("restartButton").addEventListener("click", restartGame);
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth * 0.92;
+    canvas.height = window.innerHeight * 0.75;
+}
+resizeCanvas();
 
 const paddleWidth = 14;
 const paddleHeight = 110;
@@ -159,11 +170,11 @@ function resetBall() {
 }
 
 function startGame() {
-    document.getElementById("menu").classList.add("hidden");
+    menu.style.display = "none";
     canvas.classList.remove("hidden");
-    document.getElementById("scoreboard").classList.remove("hidden");
-    document.getElementById("message").innerText = "";
-    document.getElementById("gameOverScreen").classList.add("hidden");
+    scoreboard.classList.remove("hidden");
+    gameOverScreen.classList.add("hidden");
+    message.innerText = "";
 
     playerScore = 0;
     cpuScore = 0;
@@ -176,7 +187,7 @@ function startGame() {
     resetBall();
 
     running = true;
-    loop();
+    requestAnimationFrame(loop);
 }
 
 function restartGame() {
@@ -262,8 +273,8 @@ function update() {
 
 function endGame(text) {
     running = false;
-    document.getElementById("message").innerText = text;
-    document.getElementById("gameOverScreen").classList.remove("hidden");
+    message.innerText = text;
+    gameOverScreen.classList.remove("hidden");
 }
 
 function loop() {
@@ -294,10 +305,7 @@ canvas.addEventListener("touchend", () => {
     down = false;
 });
 
-window.addEventListener("resize", () => {
-    canvas.width = window.innerWidth * 0.92;
-    canvas.height = window.innerHeight * 0.75;
-});
+window.addEventListener("resize", resizeCanvas);
 </script>
 
 </body>
