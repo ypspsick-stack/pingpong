@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +7,7 @@
 <style>
 body {
     margin: 0;
+    overflow: hidden;
     background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
     color: white;
     font-family: Arial, sans-serif;
@@ -15,21 +15,22 @@ body {
 }
 
 h1 {
-    margin-top: 15px;
+    font-size: 4rem;
+    margin-top: 20px;
 }
 
 canvas {
     display: block;
-    margin: 20px auto;
+    margin: 10px auto;
     border: 4px solid white;
     box-shadow: 0 0 25px cyan;
     background: rgba(0,0,0,0.35);
 }
 
 button, select {
-    padding: 12px 22px;
+    padding: 14px 26px;
     margin: 10px;
-    font-size: 18px;
+    font-size: 1.5rem;
     border: none;
     border-radius: 10px;
 }
@@ -50,28 +51,36 @@ button:hover {
     display: none;
 }
 
-#scoreboard {
-    font-size: 24px;
-    margin-top: 10px;
+#menu {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5rem;
 }
 
-#highScoreDisplay {
+#scoreboard {
+    font-size: 2rem;
     margin-top: 10px;
-    font-size: 20px;
-    color: cyan;
 }
 
 #message {
-    font-size: 30px;
+    font-size: 2.5rem;
     margin-top: 15px;
+}
+
+#gameOverScreen {
+    position: fixed;
+    bottom: 20px;
+    width: 100%;
 }
 </style>
 </head>
 <body>
 
-<h1>🏓 Ultimate Ping Pong</h1>
-
 <div id="menu">
+    <h1>🏓 Ultimate Ping Pong</h1>
     <label for="difficulty">Difficulty:</label>
     <select id="difficulty">
         <option value="easy">Easy</option>
@@ -79,9 +88,7 @@ button:hover {
         <option value="hard">Hard</option>
         <option value="advanced">Advanced</option>
     </select>
-    <br>
     <button onclick="startGame()">▶ Play Game</button>
-    <div id="highScoreDisplay">🏆 High Score: <span id="highScore">0</span></div>
 </div>
 
 <canvas id="gameCanvas" class="hidden"></canvas>
@@ -100,9 +107,8 @@ button:hover {
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// Slightly larger board
-canvas.width = window.innerWidth * 0.9;
-canvas.height = window.innerHeight * 0.72;
+canvas.width = window.innerWidth * 0.92;
+canvas.height = window.innerHeight * 0.75;
 
 const paddleWidth = 14;
 const paddleHeight = 110;
@@ -117,9 +123,6 @@ let cpuSpeed = 0.08;
 
 let playerScore = 0;
 let cpuScore = 0;
-let highScore = localStorage.getItem("pongHighScore") || 0;
-document.getElementById("highScore").innerText = highScore;
-
 let up = false;
 let down = false;
 let running = false;
@@ -141,7 +144,7 @@ function setDifficulty() {
         baseSpeedX = 7;
         baseSpeedY = 6;
         cpuSpeed = 0.14;
-    } else if (level === "advanced") {
+    } else {
         baseSpeedX = 9;
         baseSpeedY = 8;
         cpuSpeed = 0.20;
@@ -188,25 +191,21 @@ function updateScore() {
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Center net
     ctx.fillStyle = "rgba(255,255,255,0.3)";
     for (let i = 0; i < canvas.height; i += 28) {
         ctx.fillRect(canvas.width / 2 - 2, i, 4, 18);
     }
 
-    // Ball glow
     ctx.fillStyle = "rgba(0,255,255,0.3)";
     ctx.beginPath();
     ctx.arc(ballX, ballY, ballRadius + 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ball
     ctx.fillStyle = "cyan";
     ctx.beginPath();
     ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Paddles
     ctx.fillStyle = "white";
     ctx.fillRect(0, playerY, paddleWidth, paddleHeight);
     ctx.fillRect(canvas.width - paddleWidth, cpuY, paddleWidth, paddleHeight);
@@ -219,14 +218,12 @@ function update() {
     ballX += ballSpeedX;
     ballY += ballSpeedY;
 
-    // Wall bounce
     if (ballY - ballRadius < 0 || ballY + ballRadius > canvas.height) {
         ballSpeedY *= -1;
         bounceSound.currentTime = 0;
         bounceSound.play();
     }
 
-    // Player collision
     if (ballX - ballRadius < paddleWidth) {
         if (ballY > playerY && ballY < playerY + paddleHeight) {
             ballSpeedX *= -1;
@@ -239,7 +236,6 @@ function update() {
         }
     }
 
-    // CPU collision
     if (ballX + ballRadius > canvas.width - paddleWidth) {
         if (ballY > cpuY && ballY < cpuY + paddleHeight) {
             ballSpeedX *= -1;
@@ -252,32 +248,22 @@ function update() {
         }
     }
 
-    // Better AI
     cpuY += (ballY - (cpuY + paddleHeight / 2)) * cpuSpeed;
 
-    // Progressive speed increase
     ballSpeedX *= 1.0008;
     ballSpeedY *= 1.0008;
 
-    // Boundaries
     playerY = Math.max(0, Math.min(canvas.height - paddleHeight, playerY));
     cpuY = Math.max(0, Math.min(canvas.height - paddleHeight, cpuY));
 
-    // Win/Lose at 7 points
-    if (playerScore >= 7) endGame("🎉 You Win!");
-    if (cpuScore >= 7) endGame("💀 You Lose!");
+    if (playerScore >= 5) endGame("🎉 You Win!");
+    if (cpuScore >= 5) endGame("💀 You Lose!");
 }
 
 function endGame(text) {
     running = false;
     document.getElementById("message").innerText = text;
     document.getElementById("gameOverScreen").classList.remove("hidden");
-
-    if (playerScore > highScore) {
-        highScore = playerScore;
-        localStorage.setItem("pongHighScore", highScore);
-        document.getElementById("highScore").innerText = highScore;
-    }
 }
 
 function loop() {
@@ -287,7 +273,6 @@ function loop() {
     requestAnimationFrame(loop);
 }
 
-// Keyboard controls
 document.addEventListener("keydown", e => {
     if (e.key === "ArrowUp") up = true;
     if (e.key === "ArrowDown") down = true;
@@ -298,7 +283,6 @@ document.addEventListener("keyup", e => {
     if (e.key === "ArrowDown") down = false;
 });
 
-// Mobile controls
 canvas.addEventListener("touchstart", e => {
     const y = e.touches[0].clientY;
     if (y < window.innerHeight / 2) up = true;
@@ -310,13 +294,11 @@ canvas.addEventListener("touchend", () => {
     down = false;
 });
 
-// Responsive resize
 window.addEventListener("resize", () => {
-    canvas.width = window.innerWidth * 0.9;
-    canvas.height = window.innerHeight * 0.72;
+    canvas.width = window.innerWidth * 0.92;
+    canvas.height = window.innerHeight * 0.75;
 });
 </script>
 
 </body>
 </html>
-```
