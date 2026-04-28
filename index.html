@@ -16,7 +16,7 @@ body {
 
 h1 {
     font-size: 4rem;
-    margin-bottom: 20px;
+    margin-top: 20px;
 }
 
 canvas {
@@ -88,7 +88,7 @@ button:hover {
         <option value="hard">Hard</option>
         <option value="advanced">Advanced</option>
     </select>
-    <button id="playButton">▶ Play Game</button>
+    <button onclick="startGame()">▶ Play Game</button>
 </div>
 
 <canvas id="gameCanvas" class="hidden"></canvas>
@@ -100,26 +100,15 @@ button:hover {
 <div id="message"></div>
 
 <div id="gameOverScreen" class="hidden">
-    <button id="restartButton">🔁 Restart Game</button>
+    <button onclick="restartGame()">🔁 Restart Game</button>
 </div>
 
 <script>
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const menu = document.getElementById("menu");
-const scoreboard = document.getElementById("scoreboard");
-const gameOverScreen = document.getElementById("gameOverScreen");
-const message = document.getElementById("message");
-
-document.getElementById("playButton").addEventListener("click", startGame);
-document.getElementById("restartButton").addEventListener("click", restartGame);
-
-function resizeCanvas() {
-    canvas.width = window.innerWidth * 0.92;
-    canvas.height = window.innerHeight * 0.75;
-}
-resizeCanvas();
+canvas.width = window.innerWidth * 0.92;
+canvas.height = window.innerHeight * 0.75;
 
 const paddleWidth = 14;
 const paddleHeight = 110;
@@ -144,21 +133,24 @@ function setDifficulty() {
     const level = document.getElementById("difficulty").value;
 
     if (level === "easy") {
-        baseSpeedX = 3;
-        baseSpeedY = 2;
-        cpuSpeed = 0.05;
-    } else if (level === "medium") {
-        baseSpeedX = 5;
-        baseSpeedY = 4;
-        cpuSpeed = 0.08;
-    } else if (level === "hard") {
-        baseSpeedX = 7;
-        baseSpeedY = 6;
-        cpuSpeed = 0.14;
-    } else {
-        baseSpeedX = 9;
-        baseSpeedY = 8;
-        cpuSpeed = 0.20;
+        baseSpeedX = 4;
+        baseSpeedY = 3;
+        cpuSpeed = 0.07;
+    } 
+    else if (level === "medium") {
+        baseSpeedX = 6;
+        baseSpeedY = 5;
+        cpuSpeed = 0.11;
+    } 
+    else if (level === "hard") {
+        baseSpeedX = 8;
+        baseSpeedY = 7;
+        cpuSpeed = 0.17;
+    } 
+    else if (level === "advanced") {
+        baseSpeedX = 10;
+        baseSpeedY = 9;
+        cpuSpeed = 0.24;
     }
 }
 
@@ -170,11 +162,11 @@ function resetBall() {
 }
 
 function startGame() {
-    menu.style.display = "none";
+    document.getElementById("menu").classList.add("hidden");
     canvas.classList.remove("hidden");
-    scoreboard.classList.remove("hidden");
-    gameOverScreen.classList.add("hidden");
-    message.innerText = "";
+    document.getElementById("scoreboard").classList.remove("hidden");
+    document.getElementById("message").innerText = "";
+    document.getElementById("gameOverScreen").classList.add("hidden");
 
     playerScore = 0;
     cpuScore = 0;
@@ -187,7 +179,7 @@ function startGame() {
     resetBall();
 
     running = true;
-    requestAnimationFrame(loop);
+    loop();
 }
 
 function restartGame() {
@@ -261,8 +253,8 @@ function update() {
 
     cpuY += (ballY - (cpuY + paddleHeight / 2)) * cpuSpeed;
 
-    ballSpeedX *= 1.0008;
-    ballSpeedY *= 1.0008;
+    ballSpeedX *= 1.001;
+    ballSpeedY *= 1.001;
 
     playerY = Math.max(0, Math.min(canvas.height - paddleHeight, playerY));
     cpuY = Math.max(0, Math.min(canvas.height - paddleHeight, cpuY));
@@ -273,8 +265,8 @@ function update() {
 
 function endGame(text) {
     running = false;
-    message.innerText = text;
-    gameOverScreen.classList.remove("hidden");
+    document.getElementById("message").innerText = text;
+    document.getElementById("gameOverScreen").classList.remove("hidden");
 }
 
 function loop() {
@@ -305,7 +297,10 @@ canvas.addEventListener("touchend", () => {
     down = false;
 });
 
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth * 0.92;
+    canvas.height = window.innerHeight * 0.75;
+});
 </script>
 
 </body>
